@@ -2,6 +2,8 @@ package com.bookmyshow.bookmyshow.JWT;
 
 import java.io.IOException;
 
+import com.bookmyshow.bookmyshow.statuscode.Response;
+
 import jakarta.servlet.Filter;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -9,6 +11,7 @@ import jakarta.servlet.ServletRequest;
 import jakarta.servlet.ServletResponse;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import tools.jackson.databind.ObjectMapper;
 
 public class JwtFilter implements Filter {
 	private JwtService jwtService;
@@ -28,13 +31,20 @@ public class JwtFilter implements Filter {
 		String[] splitToken = authHeader.split(" ");
 		authHeader = splitToken[1];
 
+		httpResponse.setContentType("application/json");
+
+        Response errorResponse = new Response("Failed", "Unauthorized user");
+
+        ObjectMapper mapper = new ObjectMapper();
 		if (authHeader == null || authHeader.isEmpty()) {
 			httpResponse.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+	        mapper.writeValue(httpResponse.getWriter(), errorResponse);
 			return;
 		}
 
 		if (!jwtService.isValidToken(authHeader)) {
 			httpResponse.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+			mapper.writeValue(httpResponse.getWriter(), errorResponse);
 			return;
 		}
 
