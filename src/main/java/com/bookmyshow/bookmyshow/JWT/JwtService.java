@@ -6,6 +6,8 @@ import javax.crypto.SecretKey;
 
 import org.springframework.stereotype.Service;
 
+import com.bookmyshow.bookmyshow.model.Users.Role;
+
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.JwtException;
 import io.jsonwebtoken.Jwts;
@@ -23,10 +25,10 @@ public class JwtService {
 		return Keys.hmacShaKeyFor(keyBytes);
 	}
 
-	public String generateToken(String usernamee) {
+	public String generateToken(Integer id,String usernamee,Role role) {
 
-		return Jwts.builder().subject(usernamee).claim("role", "admin").claim("id", 1).issuedAt(new Date())
-				.expiration(new Date(System.currentTimeMillis() + 180000)).signWith(getSignKey()).compact();
+		return Jwts.builder().subject(usernamee).claim("role",role).claim("id", id).issuedAt(new Date())
+				.expiration(new Date(System.currentTimeMillis() + 360000)).signWith(getSignKey()).compact();
 	}
 
 	private Claims extractAllClaims(String token) {
@@ -39,6 +41,7 @@ public class JwtService {
 
 	public String extractRole(String token) {
 
+		System.out.println("role=="+extractAllClaims(token).get("role", String.class));
 		return extractAllClaims(token).get("role", String.class);
 	}
 
